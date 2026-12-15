@@ -20,13 +20,39 @@ fn main() -> ExitCode {
         match a.as_str() {
             "-n" | "--adjustment" => {
                 i += 1;
-                if i < args.len() {
-                    adj = args[i].parse().unwrap_or(10);
+                let Some(v) = args.get(i) else {
+                    eprintln!("nice: option requires an argument -- '{a}'");
+                    eprintln!("Try 'nice --help' for more information.");
+                    return ExitCode::from(125);
+                };
+                match v.parse::<i32>() {
+                    Ok(n) => adj = n,
+                    Err(_) => {
+                        eprintln!("nice: invalid adjustment '{v}'");
+                        return ExitCode::from(125);
+                    }
                 }
             }
-            "--adjustment=-20" | "--adjustment=-19" => {}
-            s if s.starts_with("--adjustment=") => adj = s[14..].parse().unwrap_or(10),
-            s if s.starts_with("-n") && s.len() > 2 => adj = s[2..].parse().unwrap_or(10),
+            s if s.starts_with("--adjustment=") => {
+                let v = &s["--adjustment=".len()..];
+                match v.parse::<i32>() {
+                    Ok(n) => adj = n,
+                    Err(_) => {
+                        eprintln!("nice: invalid adjustment '{v}'");
+                        return ExitCode::from(125);
+                    }
+                }
+            }
+            s if s.starts_with("-n") && s.len() > 2 => {
+                let v = &s[2..];
+                match v.parse::<i32>() {
+                    Ok(n) => adj = n,
+                    Err(_) => {
+                        eprintln!("nice: invalid adjustment '{v}'");
+                        return ExitCode::from(125);
+                    }
+                }
+            }
             s if s.starts_with('-') && s.len() > 1 => {
                 eprintln!("nice: invalid option -- '{}'", &s[1..2]);
                 eprintln!("Try 'nice --help' for more information.");
@@ -58,7 +84,10 @@ fn main() -> ExitCode {
     }
     // Apply niceness adjustment in this process before spawning; children inherit it.
     match rustix::process::nice(adj) {
-        Ok(_) | Err(rustix::io::Errno::PERM) => {}
+        Ok(_) => {}
+        Err(rustix::io::Errno::PERM) => {
+            eprintln!("nice: cannot set niceness: Permission denied");
+        }
         Err(e) => {
             eprintln!("nice: cannot set niceness: {e}");
             return ExitCode::from(125);
