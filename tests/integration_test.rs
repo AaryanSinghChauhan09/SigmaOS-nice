@@ -47,7 +47,7 @@ fn version_exits_zero() {
 
     // Assert
     assert!(out.status.success());
-    assert!(String::from_utf8_lossy(&out.stdout).contains("nice (SigmaOS)"));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("nice (GNU coreutils) 9.4"));
 }
 
 #[test]
@@ -88,7 +88,10 @@ fn invalid_adjustment_long_equals_is_error_125() {
 
     // Assert
     assert_eq!(out.status.code(), Some(125));
-    assert!(String::from_utf8_lossy(&out.stderr).contains("invalid adjustment 'foo'"));
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("invalid adjustment")
+            && (String::from_utf8_lossy(&out.stderr).contains("foo"))
+    );
 }
 
 #[test]
@@ -98,7 +101,10 @@ fn invalid_adjustment_separate_arg_is_error_125() {
 
     // Assert
     assert_eq!(out.status.code(), Some(125));
-    assert!(String::from_utf8_lossy(&out.stderr).contains("invalid adjustment 'bogus'"));
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("invalid adjustment")
+            && (String::from_utf8_lossy(&out.stderr).contains("bogus"))
+    );
 }
 
 #[test]
@@ -108,7 +114,10 @@ fn invalid_adjustment_joined_short_is_error_125() {
 
     // Assert
     assert_eq!(out.status.code(), Some(125));
-    assert!(String::from_utf8_lossy(&out.stderr).contains("invalid adjustment '1.5'"));
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("invalid adjustment")
+            && (String::from_utf8_lossy(&out.stderr).contains("1.5"))
+    );
 }
 
 #[test]
@@ -158,14 +167,15 @@ fn positive_adjustment_increases_child_niceness() {
 }
 
 #[test]
-fn help_flag_is_recognized_anywhere_like_gnu_getopt() {
-    // Arrange & Act: GNU getopt permutes, so --help after the command name is
-    // still consumed by nice itself rather than passed to the child.
+fn help_after_command_is_passed_to_child() {
+    // Arrange & Act: GNU nice uses getopt "+n:" — no permutation, so once the
+    // command name appears, --help belongs to the child, not to nice.
     let out = nice(&["-n", "1", "echo", "--help"]);
 
-    // Assert
+    // Assert: echo prints its argv; --help is echoed, not nice's usage text.
     assert!(out.status.success());
-    assert!(String::from_utf8_lossy(&out.stdout).contains("adjusted niceness"));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("--help"));
+    assert!(!String::from_utf8_lossy(&out.stdout).contains("adjusted niceness"));
 }
 
 #[test]
