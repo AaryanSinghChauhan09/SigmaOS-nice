@@ -23,3 +23,7 @@ cargo fmt --check
 ## Component notes
 
 - nice(1)-compatible command priority adjuster
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-nice-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
