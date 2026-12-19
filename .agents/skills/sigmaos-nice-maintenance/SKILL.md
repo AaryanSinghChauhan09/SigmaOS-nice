@@ -1,6 +1,6 @@
 ---
 name: sigmaos-nice-maintenance
-description: Maintain SigmaOS-nice (system): nice(1)-compatible command priority adjuster
+description: "Maintain SigmaOS-nice (system): nice(1)-compatible command priority adjuster"
 ---
 
 # SigmaOS-nice Maintenance & Parity Skill
