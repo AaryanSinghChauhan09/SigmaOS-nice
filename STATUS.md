@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  nice
+- Provides:  `nice`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
